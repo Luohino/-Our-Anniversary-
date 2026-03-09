@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✦ Our Anniversary ✦</title>
+    <link rel="stylesheet" href="style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Quicksand:wght@300;400;600&family=Playfair+Display:ital,wght@0,700;1,700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+
+<body>
+    <!-- Background Soundtrack (V44) -->
+    <video id="bg-music" loop style="display:none;">
+        <source src="public/bg.mp4" type="video/mp4">
+    </video>
+
+    <div class="viewport">
+        <!-- Celestial Environment -->
+        <div class="sky-container">
+            <div class="sky-bg"></div>
+            <!-- High-End Painterly Layers -->
+            <div class="scene-layer layer-far" id="bg-far"></div>
+            <div class="scene-layer layer-mid" id="bg-mid"></div>
+            <div id="gsap-particles"></div>
+            <div class="flash-overlay"></div>
+            <div class="cursor-shine"></div>
+            <div class="vignette"></div>
+            <div class="paper-grain"></div>
+        </div>
+
+        <!-- The Journey -->
+        <div id="entry-scene" class="scene active">
+            <div class="perspective-container">
+                <!-- Circular Gate Removed for Manga Style -->
+            </div>
+
+            <div class="hud-layer">
+                <div class="title-lockup">
+                    <h1 class="main-title">OUR ANNIVERSARY</h1>
+                    <p class="roman-numeral">II</p>
+                </div>
+                <div id="start-journey" class="click-prompt">
+                    <div class="btn-manga">CLICK TO START</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Story Scene (Cinematic Mode) -->
+        <div id="story-scene" class="scene">
+            <div id="cinematic-hud">
+                <div class="name-ribbon">
+                    <div class="sigil-container">
+                        <svg class="sigil" viewBox="0 0 100 100">
+                            <path d="M50 10 L90 50 L50 90 L10 50 Z" fill="none" stroke="currentColor"
+                                stroke-width="0.5" />
+                            <circle cx="50" cy="50" r="30" fill="none" stroke="currentColor" stroke-width="0.5"
+                                stroke-dasharray="2 2" />
+                        </svg>
+                    </div>
+                    <span id="vn-speaker">Ani</span>
+                </div>
+                <div class="subtitle-container">
+                    <p id="vn-text" class="floating-text"></p>
+                </div>
+            </div>
+
+            <div class="vn-controls">
+                <!-- Movie Mode: Controls Removed -->
+            </div>
+        </div>
+
+        <div class="white-out"></div>
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>

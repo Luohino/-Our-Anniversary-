@@ -1,0 +1,626 @@
+:root {
+    --ink-black: #0a0a0a;
+    --paper-white: #fdfaf5;
+    --manga-gray: #4a4a4a;
+    --pencil-gray: #d1d1d1;
+    --font-serif: 'Cinzel', serif;
+    --font-sans: 'Quicksand', sans-serif;
+    --white-soft: rgba(255, 255, 255, 0.95);
+    --texture-grain: url('https://www.transparenttextures.com/patterns/cardboard-flat.png');
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--paper-white);
+    background-image: var(--texture-grain);
+    color: var(--ink-black);
+    font-family: var(--font-sans);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+}
+
+.viewport {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    perspective: 1200px;
+}
+
+/* --- Atmospheric Sky (V3 Image Driven) --- */
+.sky-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--paper-white);
+    z-index: -100;
+    overflow: hidden;
+    filter: contrast(1.2) grayscale(1);
+}
+
+.sky-bg {
+    position: absolute;
+    inset: 0;
+    background: white;
+    z-index: -90;
+    opacity: 0.1;
+}
+
+#gsap-particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -20;
+    overflow: hidden;
+}
+
+.gsap-part {
+    position: absolute;
+    background: radial-gradient(circle, var(--celestial-gold) 0%, transparent 80%);
+    border-radius: 50%;
+    filter: blur(2px);
+    pointer-events: none;
+}
+
+.cursor-shine {
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(255, 223, 145, 0.15) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: -10;
+    transform: translate(-50%, -50%);
+    mix-blend-mode: screen;
+    opacity: 0;
+    filter: blur(50px);
+}
+
+.scene-layer {
+    position: absolute;
+    width: 115%;
+    /* Extra breathing room for dual-layer zoom */
+    height: 115%;
+    top: -7.5%;
+    left: -7.5%;
+    background-size: cover;
+    background-position: center;
+    transform-origin: center center;
+    will-change: transform, opacity;
+}
+
+.layer-far {
+    opacity: 0;
+    z-index: -80;
+}
+
+.layer-mid {
+    opacity: 0;
+    z-index: -70;
+}
+
+.vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, transparent 20%, rgba(0, 0, 0, 0.7) 100%);
+    pointer-events: none;
+    z-index: -60;
+}
+
+/* Cleaned up legacy keyframes - GSAP now handles motion */
+
+/* --- Entry Scene --- */
+.scene {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 2s ease;
+}
+
+.scene.active {
+    display: flex;
+}
+
+.perspective-container {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+}
+
+/* The Glow Gate (No more boxy shapes) */
+.glow-gate {
+    position: absolute;
+    top: 45%;
+    left: 50%;
+    transform: translate(-50%, -50%) translateZ(-300px);
+    width: 400px;
+    height: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gate-core {
+    width: 250px;
+    height: 250px;
+    background: radial-gradient(circle, var(--celestial-gold) 0%, transparent 70%);
+    filter: blur(40px);
+    opacity: 0.4;
+    border-radius: 50%;
+}
+
+.gate-shimmer {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 223, 145, 0.3);
+    box-shadow: 0 0 100px rgba(255, 223, 145, 0.1);
+    animation: rotateShimmer 20s infinite linear;
+}
+
+@keyframes rotateShimmer {
+    from {
+        transform: rotate(0deg) scale(0.9);
+        opacity: 0.3;
+    }
+
+    50% {
+        transform: rotate(180deg) scale(1);
+        opacity: 0.6;
+    }
+
+    to {
+        transform: rotate(360deg) scale(0.9);
+        opacity: 0.3;
+    }
+}
+
+/* HUD Layers */
+.hud-layer {
+    z-index: 100;
+    text-align: center;
+}
+
+.title-lockup {
+    margin-bottom: 40px;
+}
+
+.main-title {
+    font-family: var(--font-serif);
+    font-size: 4rem;
+    letter-spacing: 0.8rem;
+    color: #ffffff;
+    mix-blend-mode: difference;
+    text-shadow: 4px 4px 0px rgba(0, 0, 0, 0.8);
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.4);
+    position: relative;
+    display: inline-block;
+    z-index: 10;
+    opacity: 0;
+    /* Hidden for GSAP reveal */
+}
+
+.char-stamp {
+    display: inline-block;
+    opacity: 0;
+    transform: scale(5);
+    filter: blur(10px);
+}
+
+.main-title::before {
+    display: none;
+    /* Removed in favor of roman-numeral lines */
+}
+
+.roman-numeral {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    color: white;
+    mix-blend-mode: difference;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 20px;
+    text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.9);
+    opacity: 0;
+    --line-scale: 0;
+    /* Starting point for GSAP */
+}
+
+.roman-numeral::before,
+.roman-numeral::after {
+    content: '';
+    flex: 1;
+    height: 1.5px;
+    background: white;
+    box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.9);
+    transform: scaleX(var(--line-scale, 0));
+    /* GSAP will animate this variable */
+    transform-origin: center;
+}
+
+/* Animation removed per user request */
+
+.click-prompt {
+    cursor: pointer;
+    margin-top: 40px;
+    perspective: 1000px;
+    display: flex;
+    justify-content: center;
+}
+
+.btn-manga {
+    background: #fff;
+    color: #000;
+    padding: 10px 40px;
+    font-family: var(--font-serif);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    border: 3px solid #000;
+    /* Heavy Manga Shadow */
+    box-shadow: 8px 8px 0px #000;
+    transition: all 0.2s ease;
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+    min-width: 200px;
+    cursor: pointer;
+    opacity: 0;
+    /* Hidden for GSAP reveal */
+    transform: translateY(20px);
+}
+
+.btn-manga:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 10px 10px 0px #000;
+    background: #f0f0f0;
+    /* Subtle hover color change */
+}
+
+.btn-manga:active {
+    transform: translate(4px, 4px);
+    box-shadow: 2px 2px 0px #000;
+}
+
+.flash-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: white;
+    z-index: 1000;
+    pointer-events: none;
+    opacity: 0;
+}
+
+#story-scene {
+    background: radial-gradient(circle at center, rgba(0, 0, 0, 0.4) 0%, #000 100%);
+    z-index: 500;
+}
+
+.story-canvas {
+    max-width: 700px;
+    padding: 80px 60px;
+    background: rgba(15, 12, 26, 0.85);
+    backdrop-filter: blur(30px);
+    border: 1px solid rgba(255, 223, 145, 0.1);
+    position: relative;
+    box-shadow: 0 0 100px rgba(0, 0, 0, 1);
+}
+
+.chapter {
+    display: none;
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.chapter.active {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.scroll-decoration {
+    width: 100px;
+    height: 2px;
+    background: linear-gradient(to right, transparent, var(--celestial-gold), transparent);
+    margin: 20px auto;
+    position: relative;
+}
+
+.scroll-decoration::before {
+    content: '✧';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--deep-void);
+    padding: 0 10px;
+}
+
+.chapter-title {
+    font-family: var(--font-serif);
+    font-size: 2.2rem;
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.chapter-content {
+    font-size: 1.2rem;
+    line-height: 2;
+    font-weight: 300;
+    text-align: center;
+    color: var(--white-soft);
+}
+
+/* --- Cinematic HUD (V8 - Eternal Reality) --- */
+#cinematic-hud {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 40%;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, transparent 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 80px;
+    pointer-events: none;
+    z-index: 500;
+}
+
+#cinematic-hud * {
+    pointer-events: auto;
+}
+
+.name-ribbon {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 10px;
+    opacity: 0.8;
+}
+
+#vn-speaker {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+    color: white;
+    background: var(--ink-black);
+    padding: 2px 20px;
+    transform: rotate(-2deg);
+    border: 2px solid var(--ink-black);
+}
+
+.sigil-container {
+    width: 30px;
+    height: 30px;
+    color: var(--ink-black);
+}
+
+.sigil {
+    width: 100%;
+    height: 100%;
+    animation: rotateSlowly 10s infinite linear;
+}
+
+@keyframes rotateSlowly {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.subtitle-container {
+    width: 90%;
+    max-width: 1200px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.floating-text {
+    font-size: 1.8rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: #000000 !important;
+    /* Force black for maximum visibility */
+    text-shadow: none;
+    letter-spacing: -0.5px;
+    font-family: 'Playfair Display', serif;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 24px 60px;
+    box-shadow: 15px 15px 0px rgba(0, 0, 0, 1);
+    border: 3px solid #000000;
+    display: inline-block;
+    max-width: 90%;
+    overflow-wrap: break-word;
+    z-index: 1000;
+}
+
+.continue-hint {
+    margin-top: 40px;
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    opacity: 0.4;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.pulse-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--celestial-gold);
+    border-radius: 50%;
+    animation: blink 1.5s infinite;
+}
+
+@keyframes blink {
+
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.2;
+        transform: scale(0.8);
+    }
+}
+
+.nav-btn {
+    background: transparent;
+    border: 1px solid var(--celestial-gold);
+    color: var(--celestial-gold);
+    padding: 12px 40px;
+    font-size: 0.75rem;
+    letter-spacing: 0.3rem;
+    cursor: pointer;
+    transition: 0.5s;
+}
+
+.nav-btn:hover {
+    background: var(--celestial-gold);
+    color: var(--deep-void);
+    box-shadow: 0 0 30px var(--celestial-gold);
+}
+
+/* --- Visual Novel HUD (V3) --- */
+.vn-dialogue-box {
+    position: absolute;
+    bottom: 8%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    max-width: 900px;
+    height: 180px;
+    background: rgba(15, 12, 26, 0.9);
+    backdrop-filter: blur(40px);
+    border: 1px solid rgba(255, 223, 145, 0.2);
+    border-top: 2px solid var(--celestial-gold);
+    padding: 35px 50px;
+    cursor: pointer;
+    z-index: 200;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.vn-dialogue-box::before,
+.vn-dialogue-box::after {
+    content: '✦';
+    position: absolute;
+    top: 10px;
+    color: var(--celestial-gold);
+    font-size: 0.8rem;
+    opacity: 0.5;
+}
+
+.vn-dialogue-box::before {
+    left: 15px;
+}
+
+.vn-dialogue-box::after {
+    right: 15px;
+}
+
+.speaker-tag {
+    position: absolute;
+    top: -20px;
+    left: 40px;
+    background: var(--celestial-gold);
+    color: var(--deep-void);
+    font-family: var(--font-serif);
+    padding: 5px 25px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.dialogue-text {
+    font-size: 1.3rem;
+    line-height: 1.6;
+    color: var(--white-soft);
+    font-weight: 300;
+}
+
+.continue-indicator {
+    position: absolute;
+    bottom: 20px;
+    right: 30px;
+    color: var(--celestial-gold);
+    animation: bounce 1.5s infinite;
+}
+
+@keyframes bounce {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(10px);
+    }
+}
+
+.vn-controls {
+    position: absolute;
+    top: 40px;
+    right: 40px;
+}
+
+.nav-btn.small {
+    padding: 8px 20px;
+    font-size: 0.6rem;
+}
+
+.voice-indicator {
+    position: fixed;
+    bottom: 30px;
+    left: 40px;
+    font-size: 0.6rem;
+    letter-spacing: 3px;
+    color: var(--celestial-gold);
+    opacity: 0.5;
+    z-index: 600;
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        opacity: 0.3;
+    }
+
+    50% {
+        opacity: 0.8;
+    }
+}
+
+/* --- Transitions --- */
+.white-out {
+    position: fixed;
+    inset: 0;
+    background: white;
+    z-index: 1000;
+    pointer-events: none;
+    opacity: 0;
+}
